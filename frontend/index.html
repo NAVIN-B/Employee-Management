@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Roster &mdash; Personnel Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Login / Register gate -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-mark">EMS &middot; No. 01</div>
+    <h1 class="auth-title">The Roster</h1>
+    <p class="auth-sub">Personnel &amp; payroll ledger. Sign in to open the books.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-form="login">Sign in</button>
+      <button class="auth-tab" data-form="register">Register</button>
+    </div>
+
+    <form id="loginForm" class="auth-form">
+      <label>Username
+        <input type="text" id="loginUsername" required autocomplete="username">
+      </label>
+      <label>Password
+        <input type="password" id="loginPassword" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+      <p class="auth-msg" id="loginMsg"></p>
+    </form>
+
+    <form id="registerForm" class="auth-form hidden">
+      <label>Username
+        <input type="text" id="regUsername" required minlength="3">
+      </label>
+      <label>Email
+        <input type="email" id="regEmail" required>
+      </label>
+      <label>Password
+        <input type="password" id="regPassword" required minlength="6">
+      </label>
+      <label>Role
+        <select id="regRole">
+          <option value="ROLE_ADMIN">Admin</option>
+          <option value="ROLE_HR">HR</option>
+          <option value="ROLE_EMPLOYEE">Employee</option>
+        </select>
+      </label>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      <p class="auth-msg" id="registerMsg"></p>
+    </form>
+
+    <button class="btn-ghost btn-block" id="skipAuthBtn">Continue without an account &rarr;</button>
+    <p class="auth-hint">Set the API address in Settings once you're in.</p>
+  </div>
+</div>
+
+<!-- Main app -->
+<div id="app" class="app hidden">
+
+  <aside class="side">
+    <div class="side-brand">
+      <span class="side-brand-mark">01</span>
+      <span class="side-brand-text">The&nbsp;Roster</span>
+    </div>
+
+    <nav class="side-nav">
+      <button class="side-link active" data-view="dashboard"><span class="idx">01</span>Dashboard</button>
+      <button class="side-link" data-view="employees"><span class="idx">02</span>Employees</button>
+      <button class="side-link" data-view="departments"><span class="idx">03</span>Departments</button>
+      <button class="side-link" data-view="attendance"><span class="idx">04</span>Attendance</button>
+      <button class="side-link" data-view="salaries"><span class="idx">05</span>Salary</button>
+      <button class="side-link" data-view="tasks"><span class="idx">06</span>Tasks</button>
+    </nav>
+
+    <div class="side-foot">
+      <button class="side-link" data-view="settings"><span class="idx">&middot;</span>Settings</button>
+      <div class="side-user" id="sideUser"></div>
+      <button class="btn-ghost btn-block" id="logoutBtn">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <div class="topbar-eyebrow" id="viewEyebrow">Ledger entry &middot; 01</div>
+        <h1 class="topbar-title" id="viewTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-right">
+        <span class="conn-dot" id="connDot" title="API status"></span>
+        <span class="conn-label" id="connLabel">checking&hellip;</span>
+      </div>
+    </header>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Dashboard -->
+    <section class="view active" id="view-dashboard">
+      <div class="stat-row" id="statRow">
+        <div class="stat-card"><span class="stat-num" id="statEmployees">&mdash;</span><span class="stat-label">Employees on record</span></div>
+        <div class="stat-card"><span class="stat-num" id="statDepartments">&mdash;</span><span class="stat-label">Departments</span></div>
+        <div class="stat-card"><span class="stat-num" id="statTasksOpen">&mdash;</span><span class="stat-label">Open tasks</span></div>
+        <div class="stat-card"><span class="stat-num" id="statPresentToday">&mdash;</span><span class="stat-label">Marked present today</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Recent employees</h2></div>
+        <div class="table-wrap"><table id="dashRecentTable"><thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Designation</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- Employees -->
+    <section class="view" id="view-employees">
+      <div class="toolbar">
+        <input type="search" id="empSearch" placeholder="Search by name&hellip;">
+        <select id="empDeptFilter"><option value="">All departments</option></select>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="addEmployeeBtn">+ New employee</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table id="employeeTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Department</th><th>Designation</th><th>Joined</th><th>Status</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pager" id="employeePager"></div>
+      </div>
+    </section>
+
+    <!-- Departments -->
+    <section class="view" id="view-departments">
+      <div class="toolbar">
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="addDepartmentBtn">+ New department</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table id="departmentTable">
+            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Headcount</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Attendance -->
+    <section class="view" id="view-attendance">
+      <div class="toolbar">
+        <select id="attEmployeeSelect"><option value="">Select employee&hellip;</option></select>
+        <input type="date" id="attStartDate">
+        <input type="date" id="attEndDate">
+        <button class="btn btn-secondary" id="attFilterBtn">Filter range</button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="addAttendanceBtn">+ Mark attendance</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table id="attendanceTable">
+            <thead><tr><th>ID</th><th>Employee</th><th>Date</th><th>Status</th><th>Check in</th><th>Check out</th><th>Remarks</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="attendanceHint">Select an employee above to load their attendance record.</p>
+      </div>
+    </section>
+
+    <!-- Salaries -->
+    <section class="view" id="view-salaries">
+      <div class="toolbar">
+        <select id="salEmployeeSelect"><option value="">Select employee&hellip;</option></select>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="addSalaryBtn">+ New salary record</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table id="salaryTable">
+            <thead><tr><th>ID</th><th>Employee</th><th>Period</th><th>Basic</th><th>Allowances</th><th>Deductions</th><th>Net</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint" id="salaryHint">Select an employee above to load their salary history.</p>
+      </div>
+    </section>
+
+    <!-- Tasks -->
+    <section class="view" id="view-tasks">
+      <div class="toolbar">
+        <select id="taskEmployeeFilter"><option value="">All employees</option></select>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="addTaskBtn">+ New task</button>
+      </div>
+      <div class="panel">
+        <div class="table-wrap">
+          <table id="taskTable">
+            <thead><tr><th>ID</th><th>Title</th><th>Employee</th><th>Assigned</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section class="view" id="view-settings">
+      <div class="panel panel-narrow">
+        <div class="panel-head"><h2>API connection</h2></div>
+        <form id="settingsForm">
+          <label>Backend base URL
+            <input type="text" id="apiBaseUrl" placeholder="http://localhost:8080">
+          </label>
+          <p class="hint">Default Spring Boot port is 8080. The app talks to <code>/api/v1/&hellip;</code> and <code>/api/tasks</code> under this address.</p>
+          <button type="submit" class="btn btn-primary">Save</button>
+          <span class="auth-msg" id="settingsMsg"></span>
+        </form>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop hidden" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Title</h3>
+      <button class="modal-close" id="modalClose">&times;</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
